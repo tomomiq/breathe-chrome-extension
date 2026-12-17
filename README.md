@@ -64,10 +64,9 @@ World units: y from -1 (bottom) to 1 (top); x from -A to A, where A = aspect (wi
   ≈ 0.21 with a rounded bottom; widens about 12% when full.
 
 ## Breath cycle
-Phases: Inhale, Hold, Exhale, Hold. Durations come from patterns:
-Box 4·4·4·4, 4·7·8, Coherent 5.5/5.5, Long exhale 4·6, or custom sliders.
-Phases with zero length are skipped. Phase progress is stored as a fraction,
-so changing durations live never jumps.
+Box breathing: Inhale 4 s, Hold 4 s, Exhale 4 s, Hold 4 s, looping.
+Durations are fixed in `P` at the top of `breathe.js` (`inh`, `hin`, `exh`, `hout`).
+Phases with zero length are skipped. Phase progress is stored as a fraction.
 - fill (0–1): eases up during the inhale, 1 during the hold, eases down during the exhale, 0 during the rest. Lungs and belly fill AT THE SAME TIME.
 - The diaphragm drops with fill; lungs stretch down 23.5% from the apex and widen 6%; the belly is pushed down and widens.
 - Timing is exact: all inhaled air passes the mouth before the inhale ends.
@@ -86,13 +85,15 @@ so changing durations live never jumps.
 3. Composite: strands + mipmap glow + mist (modulated by fbm noise detail) + body glow, then soft tone mapping (1 - exp(-x)), warm tint, vignette and dither. Body glow: a lung-shaped mask (canvas-drawn texture, blurred via mipmaps) that brightens and expands with fill; a glowing diaphragm dome line with a darker band around it so it stays readable when full; a soft abdomen shape.
 4. Sparkle points drawn additively on top (twinkling). Air above the mouth stays still until the exhale begins, and air inside the body barely moves, so nothing seems to escape during Hold.
 
-## Controls (hidden in the MVP: set `SHOW_CONTROLS = true` at the top of `breathe.js` to bring back the "Controls" button)
-* Pattern; Tint (Warm default, Ember, Frost, White); Guide text show/hide;
-* Rhythm: Inhale, Hold full, Exhale, Hold empty (seconds);
-* Air: Turbulence .35, Swirl detail 1.1, Evolution speed .25, Drift .05,
-* Exhale force 1, Plume width .35, Side sway .3;
-* Look: Particle amount 1, Trail length .7, Mist .6, Sparkles .5, Glow .8,
-* Body glow .7; buttons Pause, New seed, Reset.
+## Settings (fixed, no controls)
+All tuning values live in `P` at the top of `breathe.js`; the tint is `TINT` (warm).
+* Air: Turbulence (`turb`) .35, Swirl detail (`scale`) 1.1, Evolution speed (`evolve`) .25, Drift .05, Exhale force (`force`) 1, Plume width (`width`) .35, Side sway (`sway`) .3
+* Look: Particle amount 1, Trail length .7, Mist .6, Sparkles .5, Glow .8, Body glow (`belly`) .7
+
+The earlier version had a Controls panel with sliders for all of these, plus other
+patterns (4·7·8, Coherent 5.5, Long exhale 4·6, custom), tints, Pause, New seed and Reset.
+It was removed before launch. To use it for tuning again, run `git checkout with-controls-panel`
+(then `git checkout main` to come back).
 
 ## Decisions made so far
 - Vertical column perspective (screen = body); mouth at the exact center.
@@ -101,7 +102,8 @@ so changing durations live never jumps.
 - Nothing escapes the mouth during Hold.
 - Diaphragmatic look: a diaphragm dome that moves, lung shapes, and an abdomen
   (not a separate circle). Lungs and belly fill together.
-- Warm tint; count up, not down; "Inhale/Exhale" wording; controls hidden.
+- Warm tint; count up, not down; "Inhale/Exhale" wording.
+- Launches as box breathing (4-4-4-4) only, with no controls. The panel was removed rather than hidden, to keep the shipped code simple (bookmarked as the git tag `with-controls-panel`).
 - Ships as a Chrome extension that takes over the new-tab page; the animation starts on load.
 - Everything is bundled (font included), with no network requests, so it works offline and needs no permissions.
 

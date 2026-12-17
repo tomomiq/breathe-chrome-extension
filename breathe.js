@@ -1,39 +1,9 @@
 {
-// Set to true to bring back the Controls button and panel.
-const SHOW_CONTROLS=false;
-const PATTERNS={box:['Box 4·4·4·4',[4,4,4,4]],relax:['4·7·8',[4,7,8,0]],coherent:['Coherent 5.5',[5.5,0,5.5,0]],long:['Long exhale 4·6',[4,0,6,0]]};
-const DEF={pattern:'box',tint:'warm',guide:'on',inh:4,hin:4,exh:4,hout:4,turb:.35,scale:1.1,evolve:.25,drift:.05,force:1,width:.35,sway:.3,amount:1,trail:.7,mist:.6,sparkle:.5,glow:.8,belly:.7};
-const P={...DEF};
-const GROUPS=[
- ['Rhythm (seconds)',[['inh','Inhale',1,10,.5,'s'],['hin','Hold full',0,10,.5,'s'],['exh','Exhale',1,12,.5,'s'],['hout','Hold empty',0,10,.5,'s']]],
- ['Air',[['turb','Turbulence',0,1.5,.01],['scale','Swirl detail',.3,4,.01],['evolve','Evolution speed',0,1,.01],['drift','Drift',-.5,.5,.01],['force','Exhale force',.2,2,.01],['width','Plume width',0,1,.01],['sway','Side sway',0,1,.01]]],
- ['Look',[['amount','Particle amount',.2,2,.01],['trail','Trail length',0,1,.01],['mist','Mist',0,1.5,.01],['sparkle','Sparkles',0,1.5,.01],['glow','Glow',0,2,.01],['belly','Body glow',0,2,.01]]]
-];
-const TINTS={warm:[1,.88,.74],ember:[1,.72,.48],frost:[.84,.92,1],white:[1,1,1]};
+// Fixed settings: box breathing 4-4-4-4 (seconds per phase) and the tuned look.
+// To tune these with sliders again, check out the git tag "with-controls-panel".
+const P={inh:4,hin:4,exh:4,hout:4,turb:.35,scale:1.1,evolve:.25,drift:.05,force:1,width:.35,sway:.3,amount:1,trail:.7,mist:.6,sparkle:.5,glow:.8,belly:.7};
+const TINT=[1,.88,.74]; // warm
 const $=id=>document.getElementById(id);
-const cap=s=>s[0].toUpperCase()+s.slice(1);
-const seg=(id,opts)=>`<div class="seg" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('')}</div>`;
-$('groups').innerHTML='<section><h2>Pattern</h2>'+seg('pattern',Object.entries(PATTERNS).map(([k,[l]])=>[k,l]))+'<h2>Tint</h2>'+seg('tint',Object.keys(TINTS).map(k=>[k,cap(k)]))+'<h2>Guide text</h2>'+seg('guide',[['on','Show'],['off','Hide']])+'</section>'+
- GROUPS.map(([g,items])=>`<section><h2>${g}</h2>${items.map(([k,l,mn,mx,st])=>`<label class="row"><span>${l}</span><output id="o-${k}"></output><input type="range" id="r-${k}" min="${mn}" max="${mx}" step="${st}"></label>`).join('')}</section>`).join('');
-const ALL=GROUPS.flatMap(g=>g[1]);
-const fmt=(v,st,u)=>(st>=.5?(+v).toFixed(st>=1?0:1):(+v).toFixed(2))+u;
-function syncUI(){
-  for(const [k,,,,st,u=''] of ALL){$('r-'+k).value=P[k];$('o-'+k).textContent=fmt(P[k],st,u);}
-  for(const s of ['pattern','tint','guide'])for(const b of $(s).children)b.classList.toggle('on',b.dataset.v===P[s]);
-  $('guide').style.opacity=P.guide==='on'?1:0;
-}
-for(const [k,,,,st,u=''] of ALL)$('r-'+k).addEventListener('input',e=>{P[k]=+e.target.value;$('o-'+k).textContent=fmt(P[k],st,u);
-  if(['inh','hin','exh','hout'].includes(k)){P.pattern='custom';syncUI();}});
-for(const s of ['pattern','tint','guide'])$(s).addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;P[s]=v;
-  if(s==='pattern')[P.inh,P.hin,P.exh,P.hout]=PATTERNS[v][1];syncUI();});
-syncUI();
-$('close').onclick=()=>$('panel').classList.add('hidden');
-$('open').onclick=()=>$('panel').classList.remove('hidden');
-if(!SHOW_CONTROLS)$('open').remove();
-
-let paused=false;
-$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Play':'Pause';};
-$('reset').onclick=()=>{Object.assign(P,DEF);syncUI();};
 
 /* ---------- noise (simplex 3D) ---------- */
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -203,7 +173,7 @@ function advect(src,dst,decay,turb,adv,dt){gl.bindFramebuffer(gl.FRAMEBUFFER,dst
   gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);}
 function points(v,count,sharp){if(!count)return;gl.useProgram(pPt.p);gl.uniform1f(pPt.u.uA,A);gl.uniform1f(pPt.u.uSharp,sharp);gl.bindVertexArray(v.vao);gl.drawArrays(gl.POINTS,0,count);}
 let last=performance.now(),shownWord='',shownCount='';
-function frame(now){requestAnimationFrame(frame);if(!lungTex)lungTex=mkLung();const dt=Math.min(.05,(now-last)/1000);last=now;if(paused)return;
+function frame(now){requestAnimationFrame(frame);if(!lungTex)lungTex=mkLung();const dt=Math.min(.05,(now-last)/1000);last=now;
   const[nl,nm,ns]=step(dt);upload(vLine,lineD,nl*3);upload(vMist,mistD,nm*4);upload(vSpark,sparkD,ns*4);
   const k=dt*60;
   advect(miA,miB,Math.pow(.975,k),P.turb*.8,1,dt);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);points(vMist,nm,0);[miA,miB]=[miB,miA];
@@ -212,7 +182,7 @@ function frame(now){requestAnimationFrame(frame);if(!lungTex)lungTex=mkLung();co
   gl.bindTexture(gl.TEXTURE_2D,trB.t);gl.generateMipmap(gl.TEXTURE_2D);[trA,trB]=[trB,trA];
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,Hh);gl.disable(gl.BLEND);gl.useProgram(pComp.p);const u=pComp.u;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,trA.t);gl.uniform1i(u.uTrail,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,miA.t);gl.uniform1i(u.uMist,1);gl.activeTexture(gl.TEXTURE0);
-  gl.uniform3fv(u.uTint,TINTS[P.tint]);gl.uniform1f(u.uGlow,P.glow);gl.uniform1f(u.uMistAmt,P.mist);gl.uniform1f(u.uT,T);gl.uniform1f(u.uA,A);
+  gl.uniform3fv(u.uTint,TINT);gl.uniform1f(u.uGlow,P.glow);gl.uniform1f(u.uMistAmt,P.mist);gl.uniform1f(u.uT,T);gl.uniform1f(u.uA,A);
   gl.uniform1f(u.uFill,fill);gl.uniform1f(u.uD,dCur);gl.uniform4f(u.uLB,LB[0],LB[1],LB[2],LB[3]);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,lungTex);gl.uniform1i(u.uLung,2);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(u.uBelly,P.belly);
   gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.BLEND);points(vSpark,ns,1);
@@ -222,5 +192,4 @@ function frame(now){requestAnimationFrame(frame);if(!lungTex)lungTex=mkLung();co
   $('bar').style.transform=`scaleX(${ph.p.toFixed(3)})`;
 }
 requestAnimationFrame(frame);
-$('reseed').onclick=()=>{seedNoise(Math.random()*1e9|0);T+=137;};
 }
