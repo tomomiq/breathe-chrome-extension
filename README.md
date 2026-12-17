@@ -11,6 +11,7 @@ No libraries, no build step.
 - `breathe.js`: all the JavaScript (WebGL, particles, breath cycle). It lives in its own file because Chrome extensions refuse to run inline `<script>` code.
 - `manifest.json`: makes the folder a Chrome extension that replaces the new-tab page. Requests no permissions.
 - `fonts/`: bundled Nunito (guide word and countdown) and its licence `OFL.txt`, which must ship with the font.
+- `icons/`: the extension icon (a warm ember on near-black) at 16, 48 and 128 px, listed under `icons` in `manifest.json`.
 
 ## Run it
 **Online:** https://tomomiq.github.io/breathe-chrome-extension/
@@ -45,7 +46,7 @@ Good to know:
 
 To send someone just the extension files instead of the whole repo, run this from the project folder:
 ```bash
-zip -r ~/Desktop/breathe.zip manifest.json index.html breathe.js fonts
+zip -r ~/Desktop/breathe.zip manifest.json index.html breathe.js fonts icons
 ```
 
 ## Tech stack
@@ -108,6 +109,6 @@ It was removed before launch. To use it for tuning again, run `git checkout with
 - Everything is bundled (font included), with no network requests, so it works offline and needs no permissions.
 
 ## Ideas not yet done
-* Chrome Web Store release: icons (16/48/128 px), zip with only the extension files (`manifest.json`, `index.html`, `breathe.js`, `fonts/`, icons), store listing and screenshots, privacy form ("collects no data")
+* Chrome Web Store release: zip with only the extension files (`manifest.json`, `index.html`, `breathe.js`, `fonts/`, `icons/`), store listing and screenshots, privacy form ("collects no data")
 * PWA (install, offline); share/preview metadata; deploy to static hosting (Netlify, Vercel, Cloudflare Pages)
 * Mobile? 

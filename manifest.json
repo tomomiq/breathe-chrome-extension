@@ -3,5 +3,6 @@
   "name": "Breathe",
   "version": "1.0",
   "description": "A breathing companion on every new tab.",
-  "chrome_url_overrides": { "newtab": "index.html" }
+  "chrome_url_overrides": { "newtab": "index.html" },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
 }
