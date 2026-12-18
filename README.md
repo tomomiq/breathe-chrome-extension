@@ -12,6 +12,7 @@ No libraries, no build step.
 - `manifest.json`: makes the folder a Chrome extension that replaces the new-tab page. Requests no permissions.
 - `fonts/`: bundled Nunito (guide word and countdown) and its licence `OFL.txt`, which must ship with the font.
 - `icons/`: the extension icon (a warm ember on near-black) at 16, 48 and 128 px, listed under `icons` in `manifest.json`.
+- `store/`: Chrome Web Store listing material, not part of the extension. `screenshots/` holds three 1280×800 PNGs (inhale, exhale rising, exhale plume), captured from a headless Chrome window over one breath cycle.
 
 ## Run it
 **Online:** https://tomomiq.github.io/breathe-chrome-extension/
