@@ -1,18 +1,18 @@
-# Breathe App
+# Breathe
 
 ## What it is
-A browser-based guided breathwork visual for diaphragmatic (belly) breathing.
+A Chrome new-tab extension, also a web page, that guides box breathing (4-4-4-4) with a visual of diaphragmatic (belly) breathing.
 A warm, glowing "breath" made of silky light strands, mist and sparkles is drawn in at the mouth, fills the lungs and belly, is held, then rises out as a plume.
 Aesthetic reference: stock "wind / breath trail" vector art — soft white/warm strands with additive glow on near-black. Must feel natural and never loop.
 
 ## Files
 No libraries, no build step.
-- `index.html`: page markup and styles.
+- `index.html`: page markup and styles, including the small "Built by emotions-atwork.com" credit in the bottom-right corner.
 - `breathe.js`: all the JavaScript (WebGL, particles, breath cycle). It lives in its own file because Chrome extensions refuse to run inline `<script>` code.
 - `manifest.json`: makes the folder a Chrome extension that replaces the new-tab page. Requests no permissions.
 - `fonts/`: bundled Nunito (guide word and countdown) and its licence `OFL.txt`, which must ship with the font.
 - `icons/`: the extension icon (a warm ember on near-black) at 16, 48 and 128 px, listed under `icons` in `manifest.json`.
-- `store/`: Chrome Web Store listing material, not part of the extension. `screenshots/` holds three 1280×800 PNGs (inhale, exhale rising, exhale plume), captured from a headless Chrome window over one breath cycle.
+- `store/`: Chrome Web Store listing material, not part of the extension. `listing.md` is the text to paste into the developer dashboard; its summary must match `description` in `manifest.json`. `screenshots/` holds three 1280×800 PNGs (inhale, exhale rising, exhale plume), captured from a headless Chrome window over one breath cycle, before the credit was added.
 
 ## Run it
 **Online:** https://tomomiq.github.io/breathe-chrome-extension/
@@ -47,7 +47,7 @@ Good to know:
 
 To send someone just the extension files instead of the whole repo, run this from the project folder:
 ```bash
-zip -r ~/Desktop/breathe.zip manifest.json index.html breathe.js fonts icons
+zip -r ~/Desktop/breathe.zip manifest.json index.html breathe.js fonts icons -x "*.DS_Store"
 ```
 
 ## Tech stack
@@ -78,8 +78,10 @@ Phases with zero length are skipped. Phase progress is stored as a fraction.
 0. Drawn in: spawned around the mouth during the first 70% of the inhale. Curves inward to M (random bow), descends to the trachea split, then travels to its home point. 42% go to the belly, 29% to each lung.
 1. Pooled: sits at its home point (scaled live by fill), with a tiny circular micro-orbit plus noise wobble. Released at a random moment in the first 65% of the exhale (everything left is released at the second Hold).
 2. Rising: travels back to the center line and up to the mouth.
-3 Plume: free particle leaving the mouth. Upward jet that decays slowly, plus constant gentle lift. Anisotropic turbulence: horizontal curl is scaled down by "Side sway" and grows with age. Gentle cone spread ("Plume width"). Lifetime 3.5–6 s.
-4. Ambient mote: faint drifting sparkles across the whole screen. Motion of guided states (0–2) eases toward a moving target point, so it is always continuous.
+3. Plume: free particle leaving the mouth. Upward jet that decays slowly, plus constant gentle lift. Anisotropic turbulence: horizontal curl is scaled down by "Side sway" and grows with age. Gentle cone spread ("Plume width"). Lifetime 3.5–6 s.
+4. Ambient mote: faint drifting sparkles across the whole screen.
+
+Motion of guided states (0–2) eases toward a moving target point, so it is always continuous.
 
 ## Rendering pipeline (per frame)
 1. Mist buffer (half resolution): advect the previous frame (move it along the wind plus a curl-noise field), let it fade, then add soft gaussian point sprites for the particles.
@@ -107,9 +109,10 @@ It was removed before launch. To use it for tuning again, run `git checkout with
 - Warm tint; count up, not down; "Inhale/Exhale" wording.
 - Launches as box breathing (4-4-4-4) only, with no controls. The panel was removed rather than hidden, to keep the shipped code simple (bookmarked as the git tag `with-controls-panel`).
 - Ships as a Chrome extension that takes over the new-tab page; the animation starts on load.
-- Everything is bundled (font included), with no network requests, so it works offline and needs no permissions.
+- Everything is bundled (font included), with no network requests, so it works offline and needs no permissions. The credit is a plain link, so it loads nothing until clicked.
+- The credit stays quiet: small, dim, reading upward along the right edge, and brighter on hover or keyboard focus.
 
 ## Ideas not yet done
-* Chrome Web Store release: zip with only the extension files (`manifest.json`, `index.html`, `breathe.js`, `fonts/`, `icons/`), store listing and screenshots, privacy form ("collects no data")
-* PWA (install, offline); share/preview metadata; deploy to static hosting (Netlify, Vercel, Cloudflare Pages)
+* Chrome Web Store release. Listing text and screenshots are ready in `store/`. Still to do: make the zip (command under "Install it on your Chrome"), upload it, and fill in the privacy form ("collects no data")
+* PWA (install, offline); share/preview metadata
 * Mobile? 
